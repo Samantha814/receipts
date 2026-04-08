@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JTower Receipt - Unified Template</title>
+    <style>
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .sheet {
+            width: 21cm;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            min-height: 29.7cm; /* A4 Height */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .receipt-box {
+            display: flex;
+            border: 1px solid #000;
+            position: relative;
+            margin: 0.5cm auto; /* Centers 10cm box in 11cm cut area */
+            height: 10cm; /* Requested Height */
+            width: 19.8cm; /* Requested Box Width */
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 5.5cm;
+            border-right: 1px solid #000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            padding: 10px 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            border-bottom: 1px solid #000;
+            padding: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .row {
+            display: flex;
+            border-bottom: 1px solid #000;
+            height: 20px;
+            align-items: center;
+        }
+
+        .cell-label {
+            flex: 1;
+            padding-left: 5px;
+            border-right: 1px solid #000;
+            font-size: 11px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .cell-fill { width: 90px; height: 100%; }
+
+        input[type="text"], input[type="number"], input[type="date"], select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            padding: 0 5px;
+            box-sizing: border-box;
+            outline: none;
+            text-align: left;
+        }
+
+        .others-dropdown {
+            width: 130px !important;
+            font-size: 11px !important;
+        }
+
+        .amt-input, .total-output {
+            text-align: right !important;
+            padding-right: 10px !important;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .center-input { text-align: center !important; }
+
+        .payment-details {
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .partition-line {
+            border-bottom: 1px solid #000;
+            width: 100%;
+            margin: 0;
+            padding: 2px 5px;
+            box-sizing: border-box;
+            font-size: 11px;
+        }
+
+        .text-line {
+            width: 100%;
+            margin: 0;
+            padding: 2px 5px;
+            box-sizing: border-box;
+            font-size: 11px;
+        }
+
+        .check-toggle {
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 5px;
+            margin-right: 60px;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-section p {
+            margin: 1px 0;
+            font-size: 10px;
+        }
+
+        .logo {
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            text-align: center;
+        }
+
+        .logo-img {
+            width: 50px; /* Adjust size as needed */
+            height: auto;
+            display: block;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: flex-end;
+            font-size: 12px;
+            margin-top: 5px;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .no-input { 
+            width: 80px; 
+            height: 16px;
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .no-input input {
+            color: red !important;
+            font-weight: bold !important;
+            font-size: 13px !important;
+            padding: 0 2px !important;
+        }
+
+        .date-line {
+            text-align: right;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+
+        .line-short {
+            display: inline-block;
+            width: 160px;
+            border-bottom: 1px solid #000;
+            vertical-align: bottom;
+            position: relative;
+            height: 18px;
+        }
+
+        .date-picker {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 1;
+            cursor: pointer;
+            z-index: 2;
+            color: transparent;
+        }
+        
+        .date-picker::-webkit-calendar-picker-indicator {
+            background: transparent;
+            bottom: 0;
+            color: transparent;
+            cursor: pointer;
+            height: auto;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: auto;
+            filter: invert(0);
+        }
+
+        .date-display {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: calc(100% - 25px);
+            height: 100%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        .title-ack {
+            font-size: 13px;
+            margin: 5px 0 10px 0;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .label {
+            font-size: 12px;
+            white-space: nowrap;
+            margin-right: 10px;
+        }
+
+        .full-line {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            height: 16px;
+        }
+
+        .sum-row-1 {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 4px;
+        }
+        .sum-row-2 {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 8px;
+            justify-content: flex-end;
+        }
+
+        .sig-block {
+            margin-top: 1.5cm;
+            width: 200px;
+            margin-left: auto;
+            text-align: center;
+            border-top: 1px solid #000;
+            font-size: 11px;
+            padding-top: 2px;
+        }
+
+        /* Cut Area Container */
+        .cut-section {
+            width: 21cm; /* Full Width */
+            height: 11cm; /* Total Cut Height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Imaginary Lines across whole bondpaper */
+        .imaginary-line {
+            width: 100%;
+            border-top: 1px dashed #000;
+            height: 0;
+        }
+
+        /* Re-positioned and Professional Print Button Style */
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 28px;
+            background: #222;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .print-btn:hover { 
+            background: #444; 
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+        }
+
+        .clear-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 190px;
+            padding: 12px 28px;
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-btn:hover { 
+            background: #c0392b; 
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+        }
+
+        @media print {
+            .print-btn, .clear-btn { display: none; }
+            @page {
+                size: A4;
+                margin: 0; 
+            }
+            body {
+                background: none;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sheet {
+                width: 21cm; 
+                height: 29.7cm;
+                padding: 0;
+                box-shadow: none;
+            }
+            .receipt-box {
+                border: 1px solid #000 !important; 
+                page-break-inside: avoid;
+            }
+            .date-picker::-webkit-calendar-picker-indicator {
+                display: none;
+            }
+            .date-display {
+                background: none;
+            }
+            select {
+                appearance: none;
+                -webkit-appearance: none;
+            }
+            .imaginary-line {
+                border-top: 1px dashed #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<button class="clear-btn" onclick="clearAllFields()">
+    <span>Clear All</span>
+</button>
+
+<button class="print-btn" onclick="window.print()">
+    <span>Print Receipt</span>
+</button>
+
+<div class="sheet">
+
+    <div class="imaginary-line"></div> <!-- TOP LINE -->
+
+    <div class="cut-section">
+
+        <div class="receipt-box" id="receipt-1">
+        <div class="sidebar">
+             <div class="sidebar-header">In settlement of the following</div>
+            <div class="row"><div class="cell-label">Particulars</div><div class="cell-fill" style="text-align:center; font-weight:bold; font-size:10px; display:flex; align-items:center; justify-content:center;">Amount</div></div>
+            <div class="row"><div class="cell-label">Electricity</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label">Water</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label">Association Dues</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            
+            <div class="row" style="font-weight:bold;"><div class="cell-label">TOTAL:</div><div class="cell-fill"><input type="text" class="table-total" style="font-weight:bold;" readonly></div></div>
+            
+            <div class="payment-details">
+                <div class="partition-line">PARTICULARS IN FORM OF:</div>
+                <div class="partition-line" style="text-align: center;">
+                    <span class="check-toggle">( ) CASH</span> &nbsp;&nbsp;&nbsp; <span class="check-toggle">( ) CHECK</span>
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>CASH (__)</span>
+                    <input type="text" style="width:130px; border-bottom:1px solid #000; height:12px; text-align: right; font-size:11px;">
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>CHECK (__)</span>
+                    <input type="text" style="width:130px; border-bottom:1px solid #000; height:12px; text-align: right; font-size:11px;">
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>OTHERS</span>
+                    <select class="others-dropdown" style="border-bottom:1px solid #000; height:12px; width:130px;">
+                        <option value="">Select Bank</option>
+                        <option value="BPI">BPI</option>
+                        <option value="BDO">BDO</option>
+                        <option value="Bank of America">Bank of America</option>
+                        <option value="Bank of Commerce">Bank of Commerce</option>
+                        <option value="CHINABANK">CHINABANK</option>
+                        <option value="CIMB BANK">CIMB BANK</option>
+                        <option value="DBS BANK">DBS BANK</option>
+                        <option value="EASTWEST">EASTWEST</option>
+                        <option value="FCB">FCB</option>
+                        <option value="GCASH">GCASH</option>
+                        <option value="GOTYME">GOTYME</option>
+                        <option value="KABAYAN REMIT">KABAYAN REMIT</option>
+                        <option value="RCBC BANK">RCBC BANK</option>
+                        <option value="METROBANK">METROBANK</option>
+                        <option value="REMITLY">REMITLY</option>
+                        <option value="ROBINSONS BANK">ROBINSONS BANK</option>
+                        <option value="SEABANK">SEABANK</option>
+                        <option value="Send Wave">Send Wave</option>
+                        <option value="PAYMAYA">PAYMAYA</option>
+                        <option value="PNB">PNB</option>
+                        <option value="PS Bank">PS Bank</option>
+                        <option value="UNIONBANK">UNIONBANK</option>
+                        <option value="WISE">WISE</option>
+                        <option value="TAPTAP">TAPTAP</option>
+                        <option value="SECURITY BANK">SECURITY BANK</option>
+                        <option value="Revolut Business">Revolut Business</option>
+                        <option value="Landbank">Landbank</option>
+                        <option value="World Remit">World Remit</option>
+                        <option value="MBRC Hawaii LTD">MBRC Hawaii LTD</option>
+                        <option value="Maribank">Maribank</option>
+                        <option value="Third-Party Billing">Third-Party Billing JIPROP</option>
+                    </select>
+                </div>
+                <div class="text-line" style="font-weight:bold; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>TOTAL</span>
+                    <input type="text" class="total-output" style="width:145px; border-bottom:1px solid #000; height:12px; font-weight:bold; font-size:11px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="logo">
+                <img src="image/logo.jpg" alt="JTOWER" class="logo-img">
+            </div>
+            <div class="header-section">
+                <h1>JTOWER RESIDENCES CONDO CORP.</h1>
+                <br>
+                <p>L. JAYME ST, BAKILID, MANDAUE CITY</p>
+                <p>TIN NO.: 681-187-151-000</p>
+            </div>
+            <div class="meta-row">NO. <span class="no-input"><input type="text" class="serial-input" value="000100"></span></div>
+            <div class="date-line">DATE: <span class="line-short"><input type="date" class="center-input date-picker"><div class="date-display"></div></span></div>
+            <div class="title-ack">ACKNOWLEDGEMENT RECEIPT</div>
+            
+            <div class="input-group"><div class="label">Received by</div><div class="full-line"><input type="text" class="name-input"></div></div>
+            
+            <div class="input-group">
+                <div class="label">Address at</div>
+                <div class="full-line"><input type="text" value="Bakilid, Mandaue City" style="text-align: center;"></div>
+            </div>
+
+            <div class="sum-row-1">
+                <div class="label">the sum of</div>
+                <div class="full-line"><input type="text" class="words-output"></div>
+            </div>
+            <div class="sum-row-2">
+                <div class="full-line" style="flex: 0 0 250px; margin-right: 10px;"></div>
+                <span style="font-size:12px; margin-right:10px;">Peso</span>
+                <div class="full-line" style="flex: 0 0 120px;"><input type="number" step="0.01" class="main-peso-input"></div>
+            </div>
+
+            <div class="input-group"><div class="label">In (Initial/Full) payment for</div><div class="full-line"><input type="text"></div></div>
+            
+            <div class="sig-block">Authorized Signature</div>
+        </div>
+    </div>
+    
+    </div>
+
+    <div class="imaginary-line"></div> <!-- CENTER LINE -->
+
+    <div class="cut-section">
+
+        <div class="receipt-box" id="receipt-2">
+        <div class="sidebar">
+            <div class="sidebar-header">In settlement of the following</div>
+            <div class="row"><div class="cell-label">Particulars</div><div class="cell-fill" style="text-align:center; font-weight:bold; font-size:10px; display:flex; align-items:center; justify-content:center;">Amount</div></div>
+            <div class="row"><div class="cell-label">Electricity</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label">Water</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label">Association Dues</div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+            <div class="row"><div class="cell-label"><input type="text"></div><div class="cell-fill"><input type="number" step="0.01" class="amt-input"></div></div>
+
+            <div class="row" style="font-weight:bold;"><div class="cell-label">TOTAL:</div><div class="cell-fill"><input type="text" class="table-total" style="font-weight:bold;" readonly></div></div>
+            
+            <div class="payment-details">
+                <div class="partition-line">PARTICULARS IN FORM OF:</div>
+                <div class="partition-line" style="text-align: center;">
+                    <span class="check-toggle">( ) CASH</span> &nbsp;&nbsp;&nbsp; <span class="check-toggle">( ) CHECK</span>
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>CASH (__)</span>
+                    <input type="text" style="width:130px; border-bottom:1px solid #000; height:12px; text-align: right; font-size:11px;">
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>CHECK (__)</span>
+                    <input type="text" style="width:130px; border-bottom:1px solid #000; height:12px; text-align: right; font-size:11px;">
+                </div>
+                <div class="text-line" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>OTHERS</span>
+                    <select class="others-dropdown" style="border-bottom:1px solid #000; height:12px; width:130px;">
+                        <option value="">Select Bank</option>
+                        <option value="BPI">BPI</option>
+                        <option value="BDO">BDO</option>
+                        <option value="Bank of America">Bank of America</option>
+                        <option value="Bank of Commerce">Bank of Commerce</option>
+                        <option value="CHINABANK">CHINABANK</option>
+                        <option value="CIMB BANK">CIMB BANK</option>
+                        <option value="DBS BANK">DBS BANK</option>
+                        <option value="EASTWEST">EASTWEST</option>
+                        <option value="FCB">FCB</option>
+                        <option value="GCASH">GCASH</option>
+                        <option value="GOTYME">GOTYME</option>
+                        <option value="KABAYAN REMIT">KABAYAN REMIT</option>
+                        <option value="RCBC BANK">RCBC BANK</option>
+                        <option value="METROBANK">METROBANK</option>
+                        <option value="REMITLY">REMITLY</option>
+                        <option value="ROBINSONS BANK">ROBINSONS BANK</option>
+                        <option value="SEABANK">SEABANK</option>
+                        <option value="Send Wave">Send Wave</option>
+                        <option value="PAYMAYA">PAYMAYA</option>
+                        <option value="PNB">PNB</option>
+                        <option value="PS Bank">PS Bank</option>
+                        <option value="UNIONBANK">UNIONBANK</option>
+                        <option value="WISE">WISE</option>
+                        <option value="TAPTAP">TAPTAP</option>
+                        <option value="SECURITY BANK">SECURITY BANK</option>
+                        <option value="Revolut Business">Revolut Business</option>
+                        <option value="Landbank">Landbank</option>
+                        <option value="World Remit">World Remit</option>
+                        <option value="MBRC Hawaii LTD">MBRC Hawaii LTD</option>
+                        <option value="Maribank">Maribank</option>
+                        <option value="Third-Party Billing">Third-Party Billing JIPROP</option>
+                    </select>
+                </div>
+                <div class="text-line" style="font-weight:bold; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span>TOTAL</span>
+                    <input type="text" class="total-output" style="width:145px; border-bottom:1px solid #000; height:12px; font-weight:bold; font-size:11px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="logo">
+                <img src="image/logo.jpg" alt="JTOWER" class="logo-img">
+            </div>
+            <div class="header-section">
+                <h1>JTOWER RESIDENCES CONDO CORP.</h1>
+                <br>
+                <p>L. JAYME ST, BAKILID, MANDAUE CITY</p>
+                <p>TIN NO.: 681-187-151-000</p>
+            </div>
+            <div class="meta-row">NO. <span class="no-input"><input type="text" class="serial-input" value="000100"></span></div>
+            <div class="date-line">DATE: <span class="line-short"><input type="date" class="center-input date-picker"><div class="date-display"></div></span></div>
+            <div class="title-ack">ACKNOWLEDGEMENT RECEIPT</div>
+            
+            <div class="input-group"><div class="label">Received by</div><div class="full-line"><input type="text" class="name-input"></div></div>
+            
+            <div class="input-group">
+                <div class="label">Address at</div>
+                <div class="full-line"><input type="text" value="Bakilid, Mandaue City" style="text-align: center;"></div>
+            </div>
+
+            <div class="sum-row-1">
+                <div class="label">the sum of</div>
+                <div class="full-line"><input type="text" class="words-output"></div>
+            </div>
+            <div class="sum-row-2">
+                <div class="full-line" style="flex: 0 0 250px; margin-right: 10px;"></div>
+                <span style="font-size:12px; margin-right:10px;">Peso</span>
+                <div class="full-line" style="flex: 0 0 120px;"><input type="number" step="0.01" class="main-peso-input"></div>
+            </div>
+
+            <div class="input-group"><div class="label">In (Initial/Full) payment for</div><div class="full-line"><input type="text"></div></div>
+            
+            <div class="sig-block">Authorized Signature</div>
+        </div>
+    </div>
+
+    </div>
+
+    <div class="imaginary-line"></div> <!-- BOTTOM LINE -->
+
+</div>
+
+<script>
+    function clearAllFields() {
+        // Clear all input values
+        document.querySelectorAll('input').forEach(input => {
+            input.value = '';
+        });
+        // Reset dropdowns to first option
+        document.querySelectorAll('select').forEach(select => {
+            select.selectedIndex = 0;
+        });
+        // Clear visual date displays and reset toggles
+        document.querySelectorAll('.date-display').forEach(display => display.innerText = '');
+        document.querySelectorAll('.check-toggle').forEach(toggle => {
+            const type = toggle.innerText.includes('CASH') ? 'CASH' : 'CHECK';
+            toggle.innerText = '( ) ' + type;
+        });
+        // Refresh calculations to clear totals and words output
+        updateCalculations();
+    }
+
+    function formatDateToWords(dateStr) {
+        if (!dateStr) return "";
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return "";
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return months[date.getMonth()] + " " + date.getDate() + ", " + date.getFullYear();
+    }
+
+    function numberToWords(num) {
+        if (num === 0) return 'Zero Pesos';
+        const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        function g(n) {
+            if (n < 20) return a[n];
+            let s = b[Math.floor(n / 10)];
+            if (n % 10 > 0) s += ' ' + a[n % 10];
+            return s;
+        }
+        function h(n) {
+            if (n === 0) return '';
+            if (n < 100) return g(n);
+            let s = a[Math.floor(n / 100)] + ' Hundred';
+            if (n % 100 > 0) s += ' ' + g(n % 100);
+            return s;
+        }
+        let whole = Math.floor(num);
+        let dec = Math.round((num - whole) * 100);
+        let result = '';
+        if (whole >= 1000000) { result += h(Math.floor(whole / 1000000)) + ' Million '; whole %= 1000000; }
+        if (whole >= 1000) { result += h(Math.floor(whole / 1000)) + ' Thousand '; whole %= 1000; }
+        result += h(whole);
+        let finalStr = result.trim() + ' Pesos';
+        if (dec > 0) finalStr += ' and ' + dec + '/100';
+        return finalStr;
+    }
+
+    function updateCalculations(trigger) {
+        const boxes = document.querySelectorAll('.receipt-box');
+        boxes.forEach(box => {
+            const sidebarAmts = box.querySelectorAll('.amt-input');
+            const tableTotal = box.querySelector('.table-total');
+            const mainPeso = box.querySelector('.main-peso-input');
+            const words = box.querySelector('.words-output');
+            const datePicker = box.querySelector('.date-picker');
+            const dateDisplay = box.querySelector('.date-display');
+
+            let sum = 0;
+            sidebarAmts.forEach(i => sum += parseFloat(i.value) || 0);
+            
+            const formattedSum = sum.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (tableTotal) tableTotal.value = formattedSum;
+
+            // Sync sum to Peso ONLY IF sidebar was changed (not when manually editing Peso)
+            if (!(trigger && trigger.classList.contains('main-peso-input'))) {
+                if (sum > 0) mainPeso.value = sum.toFixed(2);
+            }
+
+            // Update words output based on main peso input
+            const pesoVal = parseFloat(mainPeso.value);
+            words.value = !isNaN(pesoVal) ? numberToWords(pesoVal) : "";
+            
+            // Update Date formatting
+            if (dateDisplay) dateDisplay.innerText = formatDateToWords(datePicker.value);
+        });
+    }
+
+    // Centralized Mirroring for all inputs and selects
+    document.addEventListener('input', (e) => {
+        const box = e.target.closest('.receipt-box');
+        if (!box) return;
+
+        const currentInputs = Array.from(box.querySelectorAll('input, select'));
+        const index = currentInputs.indexOf(e.target);
+        if (index === -1) return;
+
+        // Capitalize only the very first letter of the input string
+        if (e.target.type === 'text' && e.target.value.length > 0) {
+            e.target.value = e.target.value.charAt(0).toUpperCase() + e.target.value.slice(1);
+        }
+
+        document.querySelectorAll('.receipt-box').forEach(targetBox => {
+            const targetInputs = targetBox.querySelectorAll('input, select');
+            if (targetInputs[index] && targetInputs[index] !== e.target) {
+                targetInputs[index].value = e.target.value;
+            }
+        });
+        updateCalculations(e.target);
+    });
+
+    // Mirroring for Check Toggles
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('check-toggle')) {
+            const isChecked = e.target.innerText.includes('/');
+            const type = e.target.innerText.includes('CASH') ? 'CASH' : 'CHECK';
+            const newState = isChecked ? '( ) ' + type : '(/) ' + type;
+            document.querySelectorAll('.check-toggle').forEach(toggle => {
+                if (toggle.innerText.includes(type)) toggle.innerText = newState;
+            });
+        }
+    });
+
+    // Format decimals on blur
+    document.addEventListener('blur', (e) => {
+        if (e.target.matches('.amt-input, .main-peso-input, .total-output')) {
+            if (e.target.value !== "" && !isNaN(parseFloat(e.target.value))) {
+                const val = parseFloat(e.target.value).toFixed(2);
+                document.querySelectorAll('.receipt-box').forEach(box => {
+                    const inputs = Array.from(box.querySelectorAll('input, select'));
+                    const sourceBoxInputs = Array.from(e.target.closest('.receipt-box').querySelectorAll('input, select'));
+                    const idx = sourceBoxInputs.indexOf(e.target);
+                    if (inputs[idx]) inputs[idx].value = val;
+                });
+                updateCalculations(e.target);
+            }
+        }
+    }, true);
+
+    window.onafterprint = function() {
+        const serialInputs = document.querySelectorAll('.serial-input');
+        if (serialInputs.length > 0) {
+            let currentVal = serialInputs[0].value;
+            let numPart = currentVal.match(/\d+$/);
+            if (numPart) {
+                let length = numPart[0].length;
+                let nextNum = parseInt(numPart[0], 10) + 1;
+                let prefix = currentVal.substring(0, currentVal.length - length);
+                let newVal = prefix + nextNum.toString().padStart(length, '0');
+                serialInputs.forEach(input => input.value = newVal);
+            }
+        }
+    };
+
+    // Handle Enter key to focus next input
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            // Focus only inputs in the first box to simplify data entry
+            const focusable = Array.from(document.querySelectorAll('#receipt-1 input:not([readonly]), #receipt-1 select'));
+            const index = focusable.indexOf(e.target);
+            if (index > -1 && index < focusable.length - 1) {
+                e.preventDefault();
+                focusable[index + 1].focus();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
